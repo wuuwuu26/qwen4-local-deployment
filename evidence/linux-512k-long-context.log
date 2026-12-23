@@ -1,0 +1,8 @@
+[server] s1 read  pp=355072/440030 2888t/s 123s
+[server] s1 read  pp=369664/440030 2879t/s 129s
+[server] s1 read  pp=384256/440030 2869t/s 134s
+[server] s1 read  pp=398848/440030 2860t/s 140s
+[server] s1 read  pp=413440/440030 2850t/s 145s
+[server] s1 read  pp=428032/440030 2841t/s 151s
+[server] s1 read  pp=440029/440030 2791t/s 158s
+[server] s1 done  pp=440030/0c 157.7s 2791t/s  tg=30 29.8t/s acc=74% dl=2.0  ttft=158.1s  end=length  hit=58.5%  pcie=0.0%  ssd=21.6%

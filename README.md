@@ -110,7 +110,17 @@ docs/
 ├── linux-debugging.md     # Linux 侧调试过程与根因分析
 ├── configuration.md       # 配置项逐条解释（含公式）
 └── openchamber.md         # 接入 OpenChamber / OpenCode
+evidence/
+├── linux-final-server-start.log   # 最终 512K 配置的启动日志（0 SSD / ceiling 524288）
+└── linux-512k-long-context.log    # 44 万 token 长输入实测日志
+config/
+├── basalt_config.json              # 最终 512K 配置
+└── start-basalt.sh                 # 启动脚本
 ```
+
+## License
+
+MIT — 见 [`LICENSE`](LICENSE)。
 
 ## 六、参考
 
