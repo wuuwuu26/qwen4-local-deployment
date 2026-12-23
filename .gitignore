@@ -1,0 +1,6 @@
+*.basalt
+*.gguf
+.venv/
+logs/
+profiles/
+__pycache__/

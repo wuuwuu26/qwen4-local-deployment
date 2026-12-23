@@ -1,0 +1,33 @@
+{
+    "version": 2,
+    "models": [
+        {
+            "model": "models/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS.basalt",
+            "alias": "qwen4",
+            "gpu": 0,
+            "kv": "nvfp4",
+            "max-context": 524288,
+            "kv-resident": 0,
+            "max-running": 1,
+            "drafter": "mtp",
+            "spec": 4,
+            "ple-io": "direct",
+            "resident-experts": true,
+            "resident-budget-gib": 8,
+            "mmap-experts": false,
+            "resident-cpu-experts": true,
+            "prompt-cache": 6,
+            "checkpoint-pool-mib": 256,
+            "ram-reserve-mib": 0,
+            "vram-reserve-mib": 128,
+            "vision": "dynamic",
+            "expert-profile-save": "profiles/qwen4-8gb.prof",
+            "fit-max-tokens": true,
+            "vision-cache-mib": 16
+        }
+    ],
+    "server": {
+        "host": "127.0.0.1",
+        "port": 8080
+    }
+}
