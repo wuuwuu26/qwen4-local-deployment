@@ -1,0 +1,6 @@
+PLE table measurement (gpu-plan --ple-io ram):
+  host.ple_mode : ram
+  host.ple      : 11520258048 bytes = 10.73 GiB
+  host.available: 1673912320 bytes = 1.56 GiB
+  verdict       : no
+  rows (engine log): 160003584  x 72 B/row = 11520258048 bytes

@@ -33,7 +33,7 @@ SSD  experts  ←  剩下的，走 mmap
 | `vision` | `dynamic` | 保留图片/视频（encoder 在 GPU 上按需借 slot，不常驻 VRAM） |
 | `vision-cache-mib` | `16` | **关键**：默认 1024 会预留 ~1.2 GiB file-cache → 2000 个专家回 SSD；16 后归零 |
 | `drafter` / `spec` | `mtp` / `4` | 实测 spec 4 比 spec 8 好（74.6 vs 67 t/s）；MTP 草稿加速 decode |
-| `ple-io` | `direct` | n-gram 表从 SSD 按需读（`ram` 模式要额外锁 10.7 GiB 内存，本机受不了） |
+| `ple-io` | `direct` | n-gram 表从 SSD 按需读。实测（`gpu-plan --ple-io ram`）：表 = 160,003,584 行 × 72 B = **10.73 GiB**（`host.ple: 11,520,258,048`），本机可用内存仅 ~1.4–2 GiB，`ram` 模式直接 `verdict: no`，**放不进**，只能 `direct` |
 | `prompt-cache` / `checkpoint-pool-mib` | `6` / `256` | 前缀缓存：重复 prompt 从 9.4s → 0.2s |
 | `fit-max-tokens` | `true` | 超长请求时钳制 max_tokens 而不是 400（Windows 侧验证） |
 | `max-running` | `1` | 单并发（省显存） |
@@ -49,6 +49,14 @@ SSD  experts  ←  剩下的，走 mmap
 | SSD 专家 | **0** |
 | KV（512K 满） | 3.7 GiB（elastic） |
 | 显存总计 | 8.0 GiB（系统占 ~0.5，专家+KV+开销） |
+
+## 日志里的 `ssd=0.2–0.4%` 不是驻留失败
+
+启动日志说「0.0 GiB experts on SSD」，但每个请求的 `done` 行还有 `ssd=0.2–0.4%`。这两者不矛盾：
+
+- **专家确实 0 个在 SSD**（三重证据）：`/metrics` 的 `engine.spill: None`；`/slots` 的专家查找分布 `VRAM 90.1% + CPU/RAM 9.9% = 100%，file/SSD 0%`；`experts_map` 采样 576 个专家全部在 VRAM 或 RAM。
+- **残余 SSD 访问来自 PLE n-gram 表**（`ple-io: direct`）：这张 10.73 GiB 的投机解码查找表故意留在 SSD 上按需读（4 KiB/次），所以完全不占内存。引擎日志原话：`the SSD is kept awake while rows are read`。`disk_hist` 在请求期间的 187–501 KB/s 读取突发就是它。
+- **短回复 SSD% 更高**是摊销效应：每请求有固定的 PLE 表读取开销，生成 token 越少占比越大（`tg=8` → 1.6%，`tg=912` → 0.3%）。引擎的 row-cache（默认 100 万行 ≈ 90 MiB）已把重复读压得很低。
 
 ## 常见改法
 

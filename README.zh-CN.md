@@ -114,7 +114,8 @@ docs/
 └── openchamber.md         # 接入 OpenChamber / OpenCode
 evidence/
 ├── linux-final-server-start.log   # 最终 512K 配置的启动日志（0 SSD / ceiling 524288）
-└── linux-512k-long-context.log    # 44 万 token 长输入实测日志
+├── linux-512k-long-context.log    # 44 万 token 长输入实测日志
+└── ple-table-size.txt             # PLE n-gram 表 = 10.73 GiB（gpu-plan 实测）
 config/
 ├── basalt_config.json              # 最终 512K 配置
 └── start-basalt.sh                 # 启动脚本

@@ -119,7 +119,8 @@ docs/
 └── openchamber.md         # OpenChamber / OpenCode integration
 evidence/
 ├── linux-final-server-start.log   # Final 512K startup log (0 SSD / ceiling 524288)
-└── linux-512k-long-context.log    # 440K-token long input run
+├── linux-512k-long-context.log    # 440K-token long input run
+└── ple-table-size.txt             # PLE n-gram table = 10.73 GiB (gpu-plan measurement)
 config/
 ├── basalt_config.json              # Final 512K config
 └── start-basalt.sh                 # Start script
