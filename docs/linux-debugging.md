@@ -104,12 +104,12 @@ nohup ~/qwen/start-basalt.sh > ~/qwen/logs/server.log 2>&1 &
 [server] kv       0.1/3.7GiB cuda0 elastic slots=1 ceiling=524288
 [server] weights  loaded, ctx=524288 images=on
 ```
-→ **0 个专家在 SSD**，ceiling=524288，速度恢复 82–95 t/s。
+→ **0 个专家在 SSD**，ceiling=524288，速度恢复 90–98 t/s。
 
 **实测长上下文**：
 - 240,030 token 输入成功（prefill 74s，3234 t/s）
 - 440,030 token 输入成功（prefill 159s）
-- 短请求 decode 82–95 t/s（专家缓存热后）
+- 短请求 decode 90–98 t/s（专家缓存热后，SSD 0.3–0.4%）
 
 ## 5. 1M 上下文尝试（放弃）
 

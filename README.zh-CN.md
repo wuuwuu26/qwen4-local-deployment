@@ -16,8 +16,8 @@
 | 引擎 | [Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada) v0.10.0-ada.2（NVIDIA Ada/sm_89 fork） |
 | 专家分布 | **显存 6.7 GiB + 内存 8.1 GiB = 全部驻留，SSD 0 个** |
 | 上下文 | **512K tokens**（`max-context 524288`，`kv nvfp4`，elastic KV ceiling 524288） |
-| 生成速度 | **82–95 t/s**（短回复，专家缓存热后） |
-| prefill 速度 | ~3200–3600 t/s（长输入） |
+| 生成速度 | **90–98 t/s**（短回复，专家缓存热后；SSD 0.3–0.4%） |
+| prefill 速度 | ~2800–3520 t/s（长输入，39K+ tokens） |
 | 视觉/视频 | 保留（`vision dynamic`，图片识别实测通过） |
 | 接口 | OpenAI `/v1` + Anthropic `/v1/messages`，模型别名 `qwen4` |
 | 客户端 | 接入 OpenChamber / OpenCode（`qwen4-local` provider） |
