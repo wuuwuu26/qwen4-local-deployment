@@ -19,14 +19,14 @@ OpenChamber 的模型列表来自 OpenCode 服务（`/api/provider`、`/api/mode
       },
       "models": {
         "qwen4": {
-          "name": "Qwen4-35B-A3B (Local 200K)",
+          "name": "Qwen4-35B-A3B (Local 512K)",
           "capabilities": {
             "tools": true,
             "input": ["text", "image", "video"],
             "output": ["text"],
             "reasoning": { "supported": true, "effort": ["low", "high", "xhigh"] }
           },
-          "limit": { "context": 200000, "output": 32768 }
+          "limit": { "context": 524288, "output": 32768 }
         }
       }
     }
@@ -37,7 +37,7 @@ OpenChamber 的模型列表来自 OpenCode 服务（`/api/provider`、`/api/mode
 要点：
 - `chunkTimeout: false` + `headerTimeout: 600000`：本地模型首 token 可能很慢（长 prompt prefill 几十秒），
   不关超时会提前断开
-- `limit.context` 是 OpenCode 侧限制；实际服务端 `max-context` 是 524288，想放长可以同步改
+- `limit.context` 是 OpenCode 侧限制，已同步为 524288（与服务端 `max-context` 一致）；改服务端上下文时记得同步这里
 - OpenCode 会热读取配置，**不需要重启**；验证：
   - `~/.config/opencode/opencode.json` 写入后，OpenCode 的 `/api/provider` 立刻出现 `qwen4-local`
   - `/api/model` 出现 `qwen4`（capabilities、limit、reasoning variants 都正确）
@@ -61,7 +61,7 @@ curl -s -u "opencode:$PW" http://127.0.0.1:36123/api/session/$SID   # tokens.inp
 
 ## 在 OpenChamber 里使用
 
-模型选择器 → `Qwen4 Local (Basalt)` → `Qwen4-35B-A3B (Local 200K)`。
+模型选择器 → `Qwen4 Local (Basalt)` → `Qwen4-35B-A3B (Local 512K)`。
 
 ## Windows 侧的两个坑（Linux 复刻时参考）
 
