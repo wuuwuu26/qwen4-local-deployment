@@ -121,6 +121,22 @@ nohup ~/qwen/start-basalt.sh > ~/qwen/logs/server.log 2>&1 &
 
 → Linux 侧同样 spec 4 略快，与 Windows 结论一致，保留 spec 4。
 
+**pool-workers / suffix-draft A/B（`basalt-bench -t conv,struct,prose`，0 SSD）**：
+
+| pool-workers | conv | struct | prose |
+|---|---|---|---|
+| 5 | 101 | 158 | 100 |
+| 7 | 106 | 158 | 99.5 |
+| 9 | 104 | 159 | 96.7 |
+| 11 | 108 | 158 | 96 |
+| 13 (auto) | 106±0 (2 reps) | 159±0 | 97±7 |
+| 15 | 106±1 (2 reps) | 159±0 | 97±2 |
+| p-cores | 109 | 158 | 92 |
+
+→ 单次噪声较大；2 次重复下 13（auto）与 15 无差别，**保持 auto（13）**。
+`suffix-draft` 3 / 0 / 8 在 bench 固定 prompt（无重复内容）上无差别（conv 107/101/108，prose 91/98/94），保持默认 3。
+`pool-affinity p-cores` 略慢（prose 92），不采用。
+
 **内存是速度的隐形开关**：引擎加载时的可用内存决定 RAM 专家区大小。
 - 桌面程序占内存 → 加载时 available 只有 ~6 GiB → 只拿到 6.5 GiB RAM → 950 专家回 SSD（ssd=2.2%）
 - 关掉浏览器/清干净 → available 10–12 GiB → 8.1–8.3 GiB RAM、0 SSD → ~100 t/s
