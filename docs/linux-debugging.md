@@ -104,12 +104,27 @@ nohup ~/qwen/start-basalt.sh > ~/qwen/logs/server.log 2>&1 &
 [server] kv       0.1/3.7GiB cuda0 elastic slots=1 ceiling=524288
 [server] weights  loaded, ctx=524288 images=on
 ```
-→ **0 个专家在 SSD**，ceiling=524288，速度恢复 90–98 t/s。
+→ **0 个专家在 SSD**，ceiling=524288，速度恢复 ~100 t/s。
 
 **实测长上下文**：
 - 240,030 token 输入成功（prefill 74s，3234 t/s）
 - 440,030 token 输入成功（prefill 159s）
-- 短请求 decode 90–98 t/s（专家缓存热后，SSD 0.3–0.4%）
+- 短请求 decode ~100 t/s（内存干净、0 SSD、spec 4 实测 95–106 t/s）
+
+**spec 4/6/8 A/B（Linux，干净内存 0 SSD，256-token 生成 × 4 次平均）**：
+
+| spec | 平均 decode | acc | dl |
+|---|---|---|---|
+| **4** | **101.8 t/s** | 61–70% | 2.0–2.3 |
+| 6 | 101.3 t/s | — | — |
+| 8 | 100.2 t/s | 61–70% | 2.2–2.6 |
+
+→ Linux 侧同样 spec 4 略快，与 Windows 结论一致，保留 spec 4。
+
+**内存是速度的隐形开关**：引擎加载时的可用内存决定 RAM 专家区大小。
+- 桌面程序占内存 → 加载时 available 只有 ~6 GiB → 只拿到 6.5 GiB RAM → 950 专家回 SSD（ssd=2.2%）
+- 关掉浏览器/清干净 → available 10–12 GiB → 8.1–8.3 GiB RAM、0 SSD → ~100 t/s
+- 另发现：引擎被 SIGTERM 杀掉自动重启时，旧引擎内存未释放 → 可用仅 4.2 GiB → 退化到 7381 专家在 SSD、ceiling 368384。重启服务即可恢复。
 
 ## 5. 1M 上下文尝试（放弃）
 

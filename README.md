@@ -16,7 +16,7 @@
 | Engine | [Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada) v0.10.0-ada.2 (NVIDIA Ada/sm_89 fork) |
 | Expert layout | **VRAM 6.7 GiB + RAM 8.1 GiB = all resident, SSD 0** |
 | Context | **512K tokens** (`max-context 524288`, `kv nvfp4`, elastic KV ceiling 524288) |
-| Decode speed | **90–98 t/s** (short replies, warm expert cache; SSD 0.3–0.4%) |
+| Decode speed | **~100 t/s** (clean RAM, 0 SSD, spec 4; 95–106 t/s) |
 | Prefill speed | ~2800–3520 t/s (long inputs, 39K+ tokens) |
 | Vision/video | Kept (`vision dynamic`; image recognition verified) |
 | API | OpenAI `/v1` + Anthropic `/v1/messages`, model alias `qwen4` |
