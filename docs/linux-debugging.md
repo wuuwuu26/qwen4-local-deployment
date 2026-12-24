@@ -72,6 +72,8 @@ nohup ~/qwen/start-basalt.sh > ~/qwen/logs/server.log 2>&1 &
    它是**磁盘缓存**预算（SVE1 编码 embedding），不是内存/显存开关 → 用回默认 **1024**。
    图片实测：新图 ~190ms 编码（首图 1.1–1.2s 加载编码器 864 MiB），重复图 media_ms 0.5ms（缓存命中）。
    图片识别：白底红圆 → 正确描述「红色圆形」，86.7 t/s。
+   **首图编码器加载无法优化**：`vision: 0`（sidecar 常驻）能把首图 media_ms 从 1211ms 降到 94ms，
+   但显存 6.7→5.0 GiB、796 专家回 SSD、ceiling 361472（<512K），代价太大 → 保持 `dynamic`。
 4. 其它：`vram-reserve-mib 128`（Linux 最小值）→ 显存多让 0.3 GiB；
    `resident-budget-gib 8`、`resident-experts true`、`mmap-experts false`、`resident-cpu-experts true`。
 

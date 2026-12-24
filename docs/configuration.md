@@ -30,7 +30,7 @@ SSD  experts  ←  剩下的，走 mmap
 | `resident-cpu-experts` | `true` | 配合 mmap-experts=false 保持 RAM 驻留 |
 | `ram-reserve-mib` | `0` | **关键**：把 overhead 从 5.2 GiB 降到 0.2 GiB，RAM 专家区从 0.9 → 7.8 GiB。代价：RAM guard 关闭 |
 | `vram-reserve-mib` | `128` | Linux 最小值，多让出 ~0.4 GiB 显存给专家 |
-| `vision` | `dynamic` | 保留图片/视频（encoder 在 GPU 上按需借 slot，不常驻 VRAM） |
+| `vision` | `dynamic` | 保留图片/视频（encoder 在 GPU 上按需借 slot，不常驻 VRAM）。实测 `vision: 0`（sidecar 常驻）能把首图 media_ms 从 1211ms 降到 94ms，但显存少 1.7 GiB → 796 专家回 SSD、ceiling 361472（<512K），不划算，保持 dynamic |
 | `vision-cache-mib` | `1024` | 磁盘缓存预算（SVE1 文件）。`ram-reserve-mib 0` 下 16/256/1024 都无 SSD 代价；用回默认 1024 让重复图命中缓存（media_ms 0.5ms vs 新图 ~190ms） |
 | `drafter` / `spec` | `mtp` / `4` | 实测 spec 4 比 spec 8 好（74.6 vs 67 t/s）；MTP 草稿加速 decode |
 | `ple-io` | `direct` | n-gram 表从 SSD 按需读。实测（`gpu-plan --ple-io ram`）：表 = 160,003,584 行 × 72 B = **10.73 GiB**（`host.ple: 11,520,258,048`），本机可用内存仅 ~1.4–2 GiB，`ram` 模式直接 `verdict: no`，**放不进**，只能 `direct` |
