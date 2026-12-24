@@ -29,7 +29,7 @@
    tiers: VRAM (GPU cache) → RAM (page-locked) → SSD (mmap). 8GB VRAM cannot hold everything, but **as long
    as RAM is enough, the SSD tier can be emptied**.
 2. **The engine's "RAM expert area" is not automatic — it is computed from startup parameters.**
-   `ram-reserve-mib`, the `file cache` floor, `vision-cache-mib` and `kv-resident` all feed the
+   `ram-reserve-mib`, the `file cache` floor and `kv-resident` all feed the
    "available room" deduction formula. **Tuning these took the SSD tier from 7.0 GiB down to 0.**
 3. **Windows and Linux have different constraints.** Windows has a "45% of total RAM" cap and a larger fixed
    deduction; Linux does not have the 45% cap, but still computes room from a `MemFree`-like reading.
@@ -65,7 +65,7 @@ Replicated and **surpassed** Windows on Ubuntu 26.04; full record in
    - Initial: `cuda0=6.3GiB ram=0.9GiB`, **6324 experts (7.0 GiB) on SSD**, 62 t/s
    - `ram-reserve-mib 0` → SSD down to 1.6 GiB, 77-87 t/s
    - `vision: off` → SSD **0** (but loses image/video)
-   - **`vision-cache-mib: 16`** (default 1024) → **SSD 0 + vision kept** — the decisive switch
+   - `vision-cache-mib` raised back to 1024 (default): with `ram-reserve-mib 0` the file-cache floor is already 0, so a large vision cache is free → **SSD 0 + vision kept**
 6. **512K context**:
    - Setting `max-context 524288` directly made the engine reserve 1.1 GiB KV in VRAM, pushing 4030 experts
      back to SSD (38 t/s)
@@ -101,7 +101,7 @@ Final `basalt_config.json` (why each setting, see [`docs/configuration.md`](docs
     "ram-reserve-mib": 0,
     "vram-reserve-mib": 128,
     "vision": "dynamic",
-    "vision-cache-mib": 16,
+    "vision-cache-mib": 1024,
     "fit-max-tokens": true,
     "expert-profile-save": "profiles/qwen4-8gb.prof"
   }],

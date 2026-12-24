@@ -66,10 +66,12 @@ nohup ~/qwen/start-basalt.sh > ~/qwen/logs/server.log 2>&1 &
    （中间值如 512 仍有 3.4 GiB file cache，收益很小 → 要么 0 要么 1024）
 2. **`vision: off` 是让 file cache 下限归零的决定性开关**（floor 0.2 GiB / 0.0 file cache）。
    但代价是失去图片/视频输入。
-3. **`vision-cache-mib: 16`（默认 1024）是「保留 vision 且 0 SSD」的关键**。
-   默认 1024 时视觉 encoder 要预留 ~1.2 GiB file-cache 预算 → SSD 上仍有 ~2000 个专家；
-   调到 16 后该预算几乎归零，**SSD 专家从 ~2000 → 0，同时 images=on**。
-   实测图片识别：白底红圆 → 正确描述「红色圆形」，86.7 t/s。
+3. **`vision-cache-mib` 修正（2026-12-24 实测）**：当初在 `ram-reserve-mib 1024` 下把
+   `vision-cache-mib` 从 1024 调到 16 才拿到 0 SSD；但 `ram-reserve-mib 0` 之后 file-cache floor 已为 0，
+   **16 / 256 / 1024 实测都是 `0.0 file cache`、`0.0 experts on SSD`、8.1–8.2 GiB RAM**。
+   它是**磁盘缓存**预算（SVE1 编码 embedding），不是内存/显存开关 → 用回默认 **1024**。
+   图片实测：新图 ~190ms 编码（首图 1.1–1.2s 加载编码器 864 MiB），重复图 media_ms 0.5ms（缓存命中）。
+   图片识别：白底红圆 → 正确描述「红色圆形」，86.7 t/s。
 4. 其它：`vram-reserve-mib 128`（Linux 最小值）→ 显存多让 0.3 GiB；
    `resident-budget-gib 8`、`resident-experts true`、`mmap-experts false`、`resident-cpu-experts true`。
 
@@ -83,7 +85,7 @@ nohup ~/qwen/start-basalt.sh > ~/qwen/logs/server.log 2>&1 &
 ```
 
 **代价**：`ram-reserve-mib 0` 关闭 RAM guard（`RAM guard off: low RAM can stop the engine or the machine`），
-内存 available ~2.5 GiB；`vision-cache-mib 16` 意味着同一张图反复发要重新编码（慢一点，不影响正确性）。
+内存 available ~2.5 GiB；`vision-cache-mib` 已用回默认 1024（磁盘缓存预算，不占内存），重复图直接命中（media_ms 0.5ms）。
 
 ## 4. 512K 上下文
 

@@ -62,7 +62,7 @@ Windows 上先跑通了 Basalt-Ada（`basalt.exe`）+ Qwen4 模型，调试细�
    - 初始：`cuda0=6.3GiB ram=0.9GiB`，**6324 个专家（7.0 GiB）在 SSD**，62 t/s
    - `ram-reserve-mib 0` → SSD 降到 1.6 GiB，77-87 t/s
    - `vision: off` → SSD **0 个**（但失去图片/视频）
-   - **`vision-cache-mib: 16`**（默认 1024）→ **SSD 0 个 + 保留 vision**，这是决定性开关
+   - `vision-cache-mib` 调回默认 1024：`ram-reserve-mib 0` 下 file-cache floor 已为 0，大 vision 缓存无代价 → **SSD 0 + 保留 vision**
 6. **512K 上下文**：
    - 直接 `max-context 524288` → 引擎把 1.1 GiB KV 预留算进显存，挤掉 4030 专家回 SSD（38 t/s）
    - **`kv-resident: 0`** → KV 走 elastic 按需增长（3.7 GiB），专家全留，ceiling=524288
@@ -96,7 +96,7 @@ Windows 上先跑通了 Basalt-Ada（`basalt.exe`）+ Qwen4 模型，调试细�
     "ram-reserve-mib": 0,
     "vram-reserve-mib": 128,
     "vision": "dynamic",
-    "vision-cache-mib": 16,
+    "vision-cache-mib": 1024,
     "fit-max-tokens": true,
     "expert-profile-save": "profiles/qwen4-8gb.prof"
   }],

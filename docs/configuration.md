@@ -14,8 +14,8 @@ SSD  experts  ←  剩下的，走 mmap
 ```
 
 - `pinnable` ≈ 加载时的 free RAM（Linux 没有 Windows 的 45% 上限）
-- **file-cache 下限** 与 `ram-reserve-mib` 联动：`ram-reserve 1024` 时 → 4.1 GiB；`ram-reserve 0` 时 → ~0（还受 vision / vision-cache 影响）
-- `vision: dynamic` 默认 `vision-cache-mib 1024` 时要预留 ~1.2 GiB file-cache 预算 → 设 `16` 后几乎为 0
+- **file-cache 下限** 与 `ram-reserve-mib` 联动：`ram-reserve 1024` 时 → 4.1 GiB；`ram-reserve 0` 时 → ~0
+- **`vision-cache-mib` 不是内存/显存开关**（实测 2026-12-24）：它是**磁盘缓存**预算（`SVE1` 文件，编码后的图片 embedding）。在 `ram-reserve-mib 0` 下，`vision-cache-mib` 设 16 / 256 / 1024 都是 `0.0 file cache`、`0.0 experts on SSD`、8.1–8.2 GiB RAM。**最终用回默认 1024**（最大图片缓存，零代价）
 
 ## 逐项解释
 
@@ -31,7 +31,7 @@ SSD  experts  ←  剩下的，走 mmap
 | `ram-reserve-mib` | `0` | **关键**：把 overhead 从 5.2 GiB 降到 0.2 GiB，RAM 专家区从 0.9 → 7.8 GiB。代价：RAM guard 关闭 |
 | `vram-reserve-mib` | `128` | Linux 最小值，多让出 ~0.4 GiB 显存给专家 |
 | `vision` | `dynamic` | 保留图片/视频（encoder 在 GPU 上按需借 slot，不常驻 VRAM） |
-| `vision-cache-mib` | `16` | **关键**：默认 1024 会预留 ~1.2 GiB file-cache → 2000 个专家回 SSD；16 后归零 |
+| `vision-cache-mib` | `1024` | 磁盘缓存预算（SVE1 文件）。`ram-reserve-mib 0` 下 16/256/1024 都无 SSD 代价；用回默认 1024 让重复图命中缓存（media_ms 0.5ms vs 新图 ~190ms） |
 | `drafter` / `spec` | `mtp` / `4` | 实测 spec 4 比 spec 8 好（74.6 vs 67 t/s）；MTP 草稿加速 decode |
 | `ple-io` | `direct` | n-gram 表从 SSD 按需读。实测（`gpu-plan --ple-io ram`）：表 = 160,003,584 行 × 72 B = **10.73 GiB**（`host.ple: 11,520,258,048`），本机可用内存仅 ~1.4–2 GiB，`ram` 模式直接 `verdict: no`，**放不进**，只能 `direct` |
 | `prompt-cache` / `checkpoint-pool-mib` | `6` / `256` | 前缀缓存：重复 prompt 从 9.4s → 0.2s |

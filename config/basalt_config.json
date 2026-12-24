@@ -23,7 +23,7 @@
             "vision": "dynamic",
             "expert-profile-save": "profiles/qwen4-8gb.prof",
             "fit-max-tokens": true,
-            "vision-cache-mib": 16
+            "vision-cache-mib": 1024
         }
     ],
     "server": {
